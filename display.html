@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Now serving · Clinic token &amp; queue board · Open MSME</title>
+  <meta name="description" content="The waiting-room board: the token now being served, in very large high-contrast type, with the next waiting numbers underneath.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/board.css">
+</head>
+<body class="board">
+  <div class="board-bar">
+    <span class="clinic" id="clinic">The clinic</span>
+    <span class="sp"></span>
+    <button class="lnk" id="full" type="button">Full screen</button>
+    <a class="lnk" href="index.html">Front desk</a>
+  </div>
+
+  <main class="board-main">
+    <!-- "NOW SERVING" and "WAITING" are words, not colours: the two states are told
+         apart by the labels and the type size, so colour-blindness and a washed-out
+         projector change nothing. -->
+    <section class="serving idle" id="serving" aria-labelledby="serving-label">
+      <p class="serving-label" id="serving-label">Now serving</p>
+      <p class="serving-num" id="serving-num">No token called yet</p>
+      <p class="serving-note" id="serving-note">Please take a token at the front desk.</p>
+    </section>
+
+    <section class="upnext" aria-labelledby="upnext-label">
+      <h2 class="upnext-label" id="upnext-label">Waiting</h2>
+      <ol class="chips" id="chips"></ol>
+      <p class="upnext-empty" id="chips-empty">Nobody is waiting.</p>
+    </section>
+  </main>
+
+  <!-- Spoken by a screen reader each time the called token changes. -->
+  <p class="sr-only" id="live" role="status" aria-live="assertive" aria-atomic="true"></p>
+
+  <footer class="board-foot">
+    <span id="limit">This board follows the front desk in the same browser on this machine. It cannot reach a separate tablet or phone — there is no server.</span>
+    ·
+    <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>
+  </footer>
+
+  <script src="assets/queue.js"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/display.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* Clinic token & queue board — the two surfaces this tool adds on top of the
+   shared Open MSME kit: the front-desk kiosk and the waiting-room display.
+
+   Contrast was measured, not guessed. On the display's #0b0d12 background:
+   number #ffffff 19.4:1, "NOW SERVING" #5eead4 13.1:1, waiting numbers #e8e9ee
+   16.0:1, labels #b9bdc9 10.4:1, small notes #9aa0ae 7.4:1 — all well past
+   WCAG AA for their size. Nothing on either surface relies on colour alone:
+   every state is also spelled out in words. */
+
+/* ---------- shared ---------- */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* The shared kit styles number/text/select; a tel field would fall back to the
+   browser default and sit half the width of the one beside it. */
+input[type=tel] {
+  width: 100%; font: inherit; font-size: .95rem; padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); appearance: none;
+}
+
+/* The shared kit only rings inputs on focus. Staff drive this with a keyboard. */
+button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--tool); outline-offset: 2px; border-radius: 6px;
+}
+
+/* ---------- kiosk ---------- */
+
+section.card h3 { margin: 20px 0 0; font-size: .95rem; color: var(--ink-2); }
+section.card h3 .hint { display: block; font-weight: 400; font-size: .78rem; color: var(--ink-3); }
+
+/* A tablet at the desk: two fields side by side are too cramped to type into. */
+@media (max-width: 460px) { .row2 { grid-template-columns: 1fr; } }
+
+.banner {
+  display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius);
+  font-size: .9rem; border: 1px solid var(--line); border-left: 4px solid var(--bad);
+  background: var(--surface-2); color: var(--ink);
+}
+.banner.on { display: block; }
+
+.tokenbig {
+  background: color-mix(in srgb, var(--tool) 10%, var(--surface));
+  border: 2px solid color-mix(in srgb, var(--tool) 45%, var(--line));
+  border-radius: var(--radius); padding: 18px 20px; text-align: center;
+}
+.tokenbig .k { font-size: .8rem; color: var(--ink-2); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.tokenbig .v { font-size: clamp(3rem, 2rem + 7vw, 5.5rem); font-weight: 800; line-height: 1; color: var(--tool-text); font-variant-numeric: tabular-nums; }
+.tokenbig .sub { font-size: .92rem; color: var(--ink-2); margin-top: 6px; }
+.tokenbig.empty { background: var(--surface-2); border-style: dashed; border-color: var(--line-2); }
+.tokenbig.empty .v { color: var(--ink-3); font-size: clamp(1.4rem, 1rem + 2vw, 2rem); font-weight: 700; }
+
+.btn.big { font-size: 1.05rem; padding: 14px 22px; width: 100%; }
+.btnrow .btn { flex: 1 1 auto; }
+
+.statrow {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 8px; margin: 14px 0 0; padding: 0; list-style: none;
+}
+.statrow li {
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 6px; text-align: center;
+}
+.statrow b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.statrow span { font-size: .74rem; color: var(--ink-2); }
+
+.qlist { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.qlist li {
+  display: flex; align-items: center; gap: 8px; font-family: var(--mono);
+  border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 10px;
+  background: var(--surface); font-size: .9rem;
+}
+.qlist li .who { font-family: var(--sans); color: var(--ink-2); font-size: .82rem; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qlist li .mini {
+  font: inherit; font-family: var(--sans); font-size: .78rem; cursor: pointer; padding: 3px 8px;
+  border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink);
+}
+.qlist.parked li { border-left: 4px solid var(--warn); }
+.qempty { font-size: .88rem; color: var(--ink-3); margin: 10px 0 0; }
+
+.msgbox {
+  margin-top: 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); padding: 12px 14px; font-size: .88rem; color: var(--ink);
+}
+.msgbox p { margin: 0 0 8px; }
+.msgbox .copy { font-family: var(--mono); font-size: .82rem; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.msgbox .how { font-size: .78rem; color: var(--ink-3); margin: 8px 0 0; }
+
+.liveline { font-size: .85rem; color: var(--ink-2); margin: 12px 0 0; min-height: 1.3em; }
+
+/* The printed slip: only this block survives Print / Save PDF. */
+.slip { display: none; }
+@media print {
+  body > *:not(.slip) { display: none !important; }
+  .slip { display: block; font-family: var(--sans); text-align: center; padding: 10mm 6mm; }
+  .slip .sn { font-size: 64pt; font-weight: 800; line-height: 1; margin: 4mm 0; }
+  .slip .sl { font-size: 12pt; margin: 1mm 0; }
+  .slip .sc { font-size: 14pt; font-weight: 700; }
+}
+
+/* ---------- waiting-room display ---------- */
+/* Fixed dark palette on purpose: a board read from across a room should not change
+   with the operating system's light/dark setting mid-clinic. */
+
+body.board {
+  background: #0b0d12; color: #e8e9ee; min-height: 100vh;
+  display: flex; flex-direction: column; margin: 0;
+}
+body.board a { color: #7dd3fc; }
+
+.board-bar {
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+  border-bottom: 1px solid #262a35; font-size: .95rem; color: #d7dae2; flex: none;
+}
+.board-bar .clinic { font-weight: 700; letter-spacing: -.01em; }
+.board-bar .sp { margin-left: auto; }
+.board-bar .lnk {
+  font-size: .85rem; color: #d7dae2; border: 1px solid #39404f; background: #161a22;
+  border-radius: 8px; padding: 6px 11px; cursor: pointer; font: inherit; font-size: .85rem;
+}
+.board-bar .lnk:hover { border-color: #6b7382; }
+
+.board-main {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: clamp(14px, 3vh, 34px); padding: clamp(14px, 3vh, 36px) 18px;
+}
+
+.serving p, .upnext p { margin: 0; }
+
+.serving {
+  width: min(100%, 1100px); text-align: center; border: 4px solid #5eead4;
+  border-radius: 18px; padding: clamp(14px, 3vh, 34px) 20px; background: #10141c;
+}
+.serving-label {
+  font-family: var(--mono); font-size: clamp(1rem, .6rem + 1.6vw, 2rem); font-weight: 700;
+  letter-spacing: .18em; color: #5eead4; text-transform: uppercase;
+}
+.serving-num {
+  font-size: clamp(4.5rem, 30vmin, 22rem); font-weight: 800; line-height: 1;
+  margin: clamp(6px, 1.6vh, 20px) 0;
+  color: #ffffff; font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+}
+.serving-note { font-size: clamp(1rem, .7rem + 1.1vw, 1.7rem); color: #d7dae2; }
+
+/* Nothing called yet: dashed and in words, so it cannot be read as "token zero". */
+.serving.idle { border-style: dashed; border-color: #6b7382; }
+.serving.idle .serving-label { color: #b9bdc9; }
+.serving.idle .serving-num { font-size: clamp(2rem, 1rem + 5vw, 4.5rem); color: #e8e9ee; }
+
+.upnext { width: min(100%, 1100px); text-align: center; }
+.upnext-label {
+  font-family: var(--mono); font-size: clamp(.85rem, .6rem + .8vw, 1.25rem); font-weight: 700;
+  letter-spacing: .18em; color: #b9bdc9; text-transform: uppercase; margin: 0 0 10px;
+}
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: clamp(8px, 1.4vw, 18px); justify-content: center; }
+.chips li {
+  font-size: clamp(1.6rem, .9rem + 3.4vw, 4rem); font-weight: 700; color: #e8e9ee;
+  font-variant-numeric: tabular-nums; border: 3px solid #39404f; border-radius: 14px;
+  padding: clamp(2px, .6vh, 10px) clamp(12px, 2vw, 28px); min-width: 2.2em;
+}
+.chips li.more { font-size: clamp(1rem, .8rem + 1vw, 1.6rem); border-style: dashed; color: #b9bdc9; align-self: center; }
+.upnext-empty { font-size: clamp(1rem, .8rem + 1vw, 1.6rem); color: #b9bdc9; margin: 0; }
+
+.board-foot { flex: none; padding: 10px 18px 16px; text-align: center; font-size: .82rem; color: #9aa0ae; }
+.board-foot a { color: #7dd3fc; }
+
+/* A change is announced in text and to a screen reader; this is only a nudge for
+   anyone glancing up at the moment it moves. */
+@keyframes boardflash { from { background: #19323a; } to { background: #10141c; } }
+.serving.flash { animation: boardflash 1.1s ease-out 1; }
+@media (prefers-reduced-motion: reduce) { .serving.flash { animation: none; } }
+
+/* Short, wide screens (a TV in landscape) put the queue beside the big number. */
+@media (min-width: 1000px) and (max-height: 700px) {
+  .board-main { flex-direction: row; align-items: stretch; }
+  .serving { width: auto; flex: 1 1 62%; display: flex; flex-direction: column; justify-content: center; }
+  .upnext { width: auto; flex: 1 1 38%; display: flex; flex-direction: column; justify-content: center; }
+  .chips li { font-size: clamp(1.4rem, .8rem + 2.2vw, 3rem); }
+}

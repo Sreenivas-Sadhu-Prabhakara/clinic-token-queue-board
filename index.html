@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Clinic token &amp; queue board · Open MSME</title>
+  <meta name="description" content="A free browser kiosk that issues sequential patient tokens and drives a big now-serving display on a second window — no accounts, no install, no server, nothing leaves the machine.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Clinic token &amp; queue board · Open MSME">
+  <meta property="og:description" content="Issue sequential patient tokens at the front desk and show a large, high-contrast now-serving board in the waiting room.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/board.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">clinic queue</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Healthcare · India &amp; Philippines</div>
+        <h1>Clinic token &amp; queue board</h1>
+        <p class="lede">Issue sequential tokens at the front desk and show a large now-serving board in the waiting room, so patients stop crowding the counter to ask whose turn it is. No accounts, no install, no server — the queue stays in this browser.</p>
+        <div class="who">
+          <span class="pill">Single-doctor &amp; walk-in clinics</span>
+          <span class="pill">Works offline</span>
+          <span class="pill">One machine, two windows</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <p class="banner" id="banner" role="status"></p>
+
+      <div class="cols calc">
+        <!-- ---------------- front desk ---------------- -->
+        <section class="card">
+          <h2>Front desk</h2>
+
+          <div class="field">
+            <label for="clinic">Clinic name <span class="hint">shown on the board and the slip</span></label>
+            <div class="inp"><input type="text" id="clinic" maxlength="40" autocomplete="organization" placeholder="e.g. Sunrise Clinic"></div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="pname">Patient name <span class="hint">optional</span></label>
+              <div class="inp"><input type="text" id="pname" maxlength="40" autocomplete="off" placeholder="For the desk only"></div>
+            </div>
+            <div class="field">
+              <label for="pphone">Mobile <span class="hint">optional, for an SMS</span></label>
+              <div class="inp"><input type="tel" id="pphone" maxlength="20" autocomplete="off" inputmode="tel" placeholder="+91… / +63…"></div>
+            </div>
+          </div>
+
+          <button class="btn primary big" id="issue" type="button">Issue next token</button>
+
+          <div class="tokenbig empty" id="last-wrap">
+            <div class="k">Last token issued</div>
+            <div class="v" id="last-num">None yet</div>
+            <div class="sub" id="last-sub">Issue a token to start the day.</div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="print" type="button" disabled>Print slip</button>
+            <button class="btn ghost" id="sms" type="button" disabled>Prepare SMS</button>
+          </div>
+
+          <div class="msgbox" id="msgbox" hidden>
+            <p><strong>Nothing has been sent.</strong> This tool makes no network calls. Read the message out, or tap the link below to open it in your own phone's messaging app — you press send.</p>
+            <div class="copy" id="msgtext"></div>
+            <p class="how"><a id="smslink" href="#" hidden>Open in this device's messaging app</a><span id="nomobile">No mobile number was entered for this token — read the message out, or copy it.</span> <button class="mini" id="copymsg" type="button">Copy text</button></p>
+          </div>
+        </section>
+
+        <!-- ---------------- the board ---------------- -->
+        <section class="card">
+          <h2>Now serving</h2>
+
+          <div class="tokenbig empty" id="serve-wrap">
+            <div class="k" id="serve-k">Nobody called yet</div>
+            <div class="v" id="serve-num">—</div>
+            <div class="sub" id="serve-sub">Press “Call next patient” when the doctor is ready.</div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn primary" id="next" type="button">Call next patient</button>
+            <button class="btn ghost" id="again" type="button" disabled>Repeat call</button>
+            <button class="btn ghost" id="skipbtn" type="button" disabled>Not present</button>
+          </div>
+
+          <ul class="statrow">
+            <li><b id="c-wait">0</b><span>waiting</span></li>
+            <li><b id="c-served">0</b><span>seen</span></li>
+            <li><b id="c-skip">0</b><span>not present</span></li>
+            <li><b id="c-issued">0</b><span>issued today</span></li>
+          </ul>
+
+          <p class="liveline" id="liveline"></p>
+
+          <h3>Waiting</h3>
+          <ul class="qlist" id="waiting"></ul>
+          <p class="qempty" id="waiting-empty">Nobody is waiting.</p>
+
+          <h3>Not present <span class="hint">called but absent — tap to put back in the queue at their own number</span></h3>
+          <ul class="qlist parked" id="parked"></ul>
+          <p class="qempty" id="parked-empty">Nobody has been marked absent.</p>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="display" type="button">Open waiting-room display</button>
+            <button class="btn ghost" id="newday" type="button">Start a new day</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Announced to a screen reader; the panels above carry the same words on screen. -->
+      <p class="sr-only" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>The front desk issues <strong>sequential tokens</strong> starting at 1 each clinic day. A token is never reused and never skipped in the numbering, even if you reload the page, close the tab by accident, or run the desk from two windows at once. At midnight — your local midnight, not UTC — the day rolls over and the next patient gets token&nbsp;1 again.</p>
+        <p><strong>Call next patient</strong> marks whoever was on the board as seen and calls the lowest waiting number. <strong>Repeat call</strong> announces the same number again without moving the queue, for a patient who did not hear it. <strong>Not present</strong> parks the called token and calls the next one; the parked patient keeps their number and can be put back into the queue <em>at that number</em>, so someone who stepped out at 12 is called before 20 rather than sent to the back.</p>
+
+        <h2>The waiting-room display</h2>
+        <p><strong>Open waiting-room display</strong> opens a second window showing only the number, in very large, high-contrast type, with the next few waiting numbers underneath. Put that window on a TV or a second monitor and press <strong>Full screen</strong>. It updates the moment you press a button at the desk.</p>
+        <div class="note"><strong>The display must be a second window of this same browser, on this same machine.</strong> This tool has no server and makes no network calls, so a tablet at the desk cannot drive a TV across the room — those are two separate browsers and they cannot see each other. Connect the TV as a second screen of the desk machine (HDMI or screen mirroring), or run the desk on the machine the TV is plugged into. A genuinely separate device would need a server, which this tool deliberately does not have.</div>
+
+        <h2>Printing and SMS</h2>
+        <p><strong>Print slip</strong> prints a token slip — the number in large type, the clinic name, the time, and the patient's position — on any printer, including a small thermal receipt printer. Use your browser's print dialogue to pick the paper size.</p>
+        <p><strong>Prepare SMS</strong> writes the message text and hands you a link that opens it, already typed, in the messaging app of the phone or tablet you are using. <strong>It does not send anything.</strong> Nothing in this tool can send a message, because nothing in it talks to the network. You press send on your own phone, from your own number, at your own carrier's rate.</p>
+
+        <h2>Accessibility</h2>
+        <p>The waiting room is read by people who may be elderly or low-vision, so the display uses very large type on a fixed dark background with measured contrast ratios — the number itself is 19:1, and every label is above 7:1 — and it never uses colour alone to tell “now serving” from “waiting”: both are spelled out in words above the numbers. When the number changes, the board announces it through a live region, so a screen reader speaks “Now serving token 7, three patients waiting”. The whole kiosk works from the keyboard: Tab between controls, Enter or Space to press, and Enter in the name or mobile field issues the next token.</p>
+
+        <details class="assumptions">
+          <summary>Where the data lives</summary>
+          <p>The queue is held in this browser's <code>localStorage</code>, under one key, on this machine. It is not uploaded anywhere, there is no account, and the page makes no network requests of any kind — you can watch that in your browser's network panel.</p>
+          <p>Windows of the same browser are kept in step with <code>BroadcastChannel</code>, falling back to the <code>storage</code> event. Writes are checked before and after saving so that two desk windows issuing at the same moment cannot hand out the same number — the second one notices and takes the next number instead.</p>
+          <p>Clearing your browser's site data, or using a private window, clears the queue. Nothing here is a medical record: only a number, an optional name and an optional mobile, kept for the day.</p>
+        </details>
+
+        <h2>What it does not do</h2>
+        <p>No appointments, no patient records, no billing, no prescriptions, no consultation notes, no average-wait estimate, no multi-doctor or multi-room queues, and no way to reach a device that is not this browser. It is one counter and one board for one walk-in clinic day.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <!-- Print target: the slip handed to the patient. -->
+  <div class="slip" id="slip" aria-hidden="true">
+    <div class="sc" id="slip-clinic"></div>
+    <div class="sn" id="slip-num"></div>
+    <div class="sl" id="slip-name"></div>
+    <div class="sl" id="slip-time"></div>
+    <div class="sl" id="slip-serving"></div>
+    <div class="sl" id="slip-ahead"></div>
+  </div>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/queue.js"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/kiosk.js"></script>
+</body>
+</html>
